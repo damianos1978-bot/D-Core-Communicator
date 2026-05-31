@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: D-Core Construction AI Communication OS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: leads
+    description: CRM Lead management
+  - name: conversations
+    description: Multi-channel conversations
+  - name: messages
+    description: Conversation messages
+  - name: appointments
+    description: Booking management
+  - name: quotes
+    description: Quote management
+  - name: tasks
+    description: Task and reminder management
+  - name: analytics
+    description: KPI and analytics
+  - name: settings
+    description: Platform settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,639 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── LEADS ──────────────────────────────────────────────────────────────────
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List all leads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: channel
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a new lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Created lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a lead by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadUpdate"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leads/{id}/qualify:
+    post:
+      operationId: qualifyLead
+      tags: [leads]
+      summary: AI-qualify a lead and update score
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QualifyInput"
+      responses:
+        "200":
+          description: Qualified lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  # ─── CONVERSATIONS ───────────────────────────────────────────────────────────
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List all conversations
+      parameters:
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+        - name: channel
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [conversations]
+      summary: Start a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDetail"
+    patch:
+      operationId: updateConversation
+      tags: [conversations]
+      summary: Update conversation status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationUpdate"
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  # ─── MESSAGES ────────────────────────────────────────────────────────────────
+  /conversations/{conversationId}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages in a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message in a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ─── APPOINTMENTS ─────────────────────────────────────────────────────────────
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List all appointments
+      parameters:
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Booked appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      summary: Cancel an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cancelled
+
+  # ─── QUOTES ──────────────────────────────────────────────────────────────────
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List all quotes
+      parameters:
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+    post:
+      operationId: createQuote
+      tags: [quotes]
+      summary: Create a quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteInput"
+      responses:
+        "201":
+          description: Created quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+    patch:
+      operationId: updateQuote
+      tags: [quotes]
+      summary: Update a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteUpdate"
+      responses:
+        "200":
+          description: Updated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+    delete:
+      operationId: deleteQuote
+      tags: [quotes]
+      summary: Delete a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── TASKS ───────────────────────────────────────────────────────────────────
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: priority
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── ANALYTICS ───────────────────────────────────────────────────────────────
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/pipeline:
+    get:
+      operationId: getPipelineStats
+      tags: [analytics]
+      summary: Get pipeline breakdown by status
+      responses:
+        "200":
+          description: Pipeline statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PipelineStat"
+
+  /analytics/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [analytics]
+      summary: Get recent activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueStats
+      tags: [analytics]
+      summary: Get monthly revenue and quote conversion stats
+      responses:
+        "200":
+          description: Revenue statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueStat"
+
+  # ─── SETTINGS ────────────────────────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get platform settings
+      responses:
+        "200":
+          description: Platform settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update platform settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +682,379 @@ components:
       required:
         - status
 
+    # ── Lead ──────────────────────────────────────────────────────────────────
+    Lead:
+      type: object
+      required: [id, name, phone, status, channel, score, createdAt]
+      properties:
+        id:          { type: integer }
+        name:        { type: string }
+        phone:       { type: string }
+        email:       { type: ["string", "null"] }
+        address:     { type: ["string", "null"] }
+        postcode:    { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [NEW, CONTACTED, QUALIFIED, BOOKED, QUOTE_SENT, WON, LOST]
+        channel:
+          type: string
+          enum: [WHATSAPP, SMS, EMAIL, VOICE, WEBSITE]
+        service:
+          type: ["string", "null"]
+          enum: [LOFT_CONVERSION, EXTENSION, KITCHEN_REFURB, WHOLE_HOUSE_REFURB, null]
+        score:       { type: integer }
+        notes:       { type: ["string", "null"] }
+        budget:      { type: ["number", "null"] }
+        aiSummary:   { type: ["string", "null"] }
+        createdAt:   { type: string, format: date-time }
+        updatedAt:   { type: string, format: date-time }
+
+    LeadInput:
+      type: object
+      required: [name, phone, channel]
+      properties:
+        name:     { type: string }
+        phone:    { type: string }
+        email:    { type: string }
+        address:  { type: string }
+        postcode: { type: string }
+        status:
+          type: string
+          enum: [NEW, CONTACTED, QUALIFIED, BOOKED, QUOTE_SENT, WON, LOST]
+        channel:
+          type: string
+          enum: [WHATSAPP, SMS, EMAIL, VOICE, WEBSITE]
+        service:
+          type: string
+          enum: [LOFT_CONVERSION, EXTENSION, KITCHEN_REFURB, WHOLE_HOUSE_REFURB]
+        notes:  { type: string }
+        budget: { type: number }
+
+    LeadUpdate:
+      type: object
+      properties:
+        name:     { type: string }
+        phone:    { type: string }
+        email:    { type: string }
+        address:  { type: string }
+        postcode: { type: string }
+        status:
+          type: string
+          enum: [NEW, CONTACTED, QUALIFIED, BOOKED, QUOTE_SENT, WON, LOST]
+        service:
+          type: string
+          enum: [LOFT_CONVERSION, EXTENSION, KITCHEN_REFURB, WHOLE_HOUSE_REFURB]
+        notes:     { type: string }
+        budget:    { type: number }
+        score:     { type: integer }
+        aiSummary: { type: string }
+
+    QualifyInput:
+      type: object
+      required: [responses]
+      properties:
+        responses: { type: object }
+
+    # ── Conversation ──────────────────────────────────────────────────────────
+    Conversation:
+      type: object
+      required: [id, leadId, channel, status, createdAt, updatedAt]
+      properties:
+        id:              { type: integer }
+        leadId:          { type: integer }
+        leadName:        { type: ["string", "null"] }
+        leadPhone:       { type: ["string", "null"] }
+        channel:
+          type: string
+          enum: [WHATSAPP, SMS, EMAIL, VOICE]
+        status:
+          type: string
+          enum: [OPEN, CLOSED, AI_ACTIVE, WAITING]
+        lastMessage:     { type: ["string", "null"] }
+        lastMessageAt:   { type: ["string", "null"], format: date-time }
+        unreadCount:     { type: integer }
+        aiHandled:       { type: boolean }
+        createdAt:       { type: string, format: date-time }
+        updatedAt:       { type: string, format: date-time }
+
+    ConversationInput:
+      type: object
+      required: [leadId, channel]
+      properties:
+        leadId:  { type: integer }
+        channel:
+          type: string
+          enum: [WHATSAPP, SMS, EMAIL, VOICE]
+
+    ConversationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [OPEN, CLOSED, AI_ACTIVE, WAITING]
+        aiHandled: { type: boolean }
+
+    ConversationDetail:
+      type: object
+      required: [id, leadId, channel, status, messages, createdAt, updatedAt]
+      properties:
+        id:            { type: integer }
+        leadId:        { type: integer }
+        leadName:      { type: ["string", "null"] }
+        leadPhone:     { type: ["string", "null"] }
+        channel:       { type: string }
+        status:        { type: string }
+        aiHandled:     { type: boolean }
+        unreadCount:   { type: integer }
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        createdAt:     { type: string, format: date-time }
+        updatedAt:     { type: string, format: date-time }
+
+    # ── Message ───────────────────────────────────────────────────────────────
+    Message:
+      type: object
+      required: [id, conversationId, role, content, createdAt]
+      properties:
+        id:             { type: integer }
+        conversationId: { type: integer }
+        role:
+          type: string
+          enum: [USER, AGENT, AI]
+        content:        { type: string }
+        channel:        { type: ["string", "null"] }
+        read:           { type: boolean }
+        createdAt:      { type: string, format: date-time }
+
+    MessageInput:
+      type: object
+      required: [content, role]
+      properties:
+        content: { type: string }
+        role:
+          type: string
+          enum: [USER, AGENT, AI]
+
+    # ── Appointment ───────────────────────────────────────────────────────────
+    Appointment:
+      type: object
+      required: [id, leadId, scheduledAt, type, status, createdAt]
+      properties:
+        id:          { type: integer }
+        leadId:      { type: integer }
+        leadName:    { type: ["string", "null"] }
+        scheduledAt: { type: string, format: date-time }
+        duration:    { type: integer }
+        type:
+          type: string
+          enum: [SITE_VISIT, VIDEO_CALL, PHONE_CALL, IN_OFFICE]
+        status:
+          type: string
+          enum: [SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW]
+        address:     { type: ["string", "null"] }
+        notes:       { type: ["string", "null"] }
+        reminderSent: { type: boolean }
+        createdAt:   { type: string, format: date-time }
+
+    AppointmentInput:
+      type: object
+      required: [leadId, scheduledAt, type]
+      properties:
+        leadId:      { type: integer }
+        scheduledAt: { type: string, format: date-time }
+        duration:    { type: integer }
+        type:
+          type: string
+          enum: [SITE_VISIT, VIDEO_CALL, PHONE_CALL, IN_OFFICE]
+        address: { type: string }
+        notes:   { type: string }
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        scheduledAt: { type: string, format: date-time }
+        duration:    { type: integer }
+        status:
+          type: string
+          enum: [SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW]
+        address:      { type: string }
+        notes:        { type: string }
+        reminderSent: { type: boolean }
+
+    # ── Quote ─────────────────────────────────────────────────────────────────
+    Quote:
+      type: object
+      required: [id, leadId, amount, status, service, createdAt]
+      properties:
+        id:          { type: integer }
+        leadId:      { type: integer }
+        leadName:    { type: ["string", "null"] }
+        service:
+          type: string
+          enum: [LOFT_CONVERSION, EXTENSION, KITCHEN_REFURB, WHOLE_HOUSE_REFURB]
+        amount:      { type: number }
+        vatAmount:   { type: ["number", "null"] }
+        status:
+          type: string
+          enum: [DRAFT, SENT, VIEWED, ACCEPTED, REJECTED, EXPIRED]
+        description: { type: ["string", "null"] }
+        validUntil:  { type: ["string", "null"], format: date }
+        sentAt:      { type: ["string", "null"], format: date-time }
+        createdAt:   { type: string, format: date-time }
+
+    QuoteInput:
+      type: object
+      required: [leadId, service, amount]
+      properties:
+        leadId:      { type: integer }
+        service:
+          type: string
+          enum: [LOFT_CONVERSION, EXTENSION, KITCHEN_REFURB, WHOLE_HOUSE_REFURB]
+        amount:      { type: number }
+        vatAmount:   { type: number }
+        description: { type: string }
+        validUntil:  { type: string, format: date }
+
+    QuoteUpdate:
+      type: object
+      properties:
+        amount:      { type: number }
+        vatAmount:   { type: number }
+        status:
+          type: string
+          enum: [DRAFT, SENT, VIEWED, ACCEPTED, REJECTED, EXPIRED]
+        description: { type: string }
+        validUntil:  { type: string, format: date }
+        sentAt:      { type: string, format: date-time }
+
+    # ── Task ──────────────────────────────────────────────────────────────────
+    Task:
+      type: object
+      required: [id, title, status, priority, createdAt]
+      properties:
+        id:          { type: integer }
+        leadId:      { type: ["integer", "null"] }
+        leadName:    { type: ["string", "null"] }
+        title:       { type: string }
+        description: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, URGENT]
+        dueAt:       { type: ["string", "null"], format: date-time }
+        completedAt: { type: ["string", "null"], format: date-time }
+        createdAt:   { type: string, format: date-time }
+
+    TaskInput:
+      type: object
+      required: [title, priority]
+      properties:
+        leadId:      { type: integer }
+        title:       { type: string }
+        description: { type: string }
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, URGENT]
+        dueAt: { type: string, format: date-time }
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        description: { type: string }
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, URGENT]
+        dueAt:       { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+
+    # ── Analytics ─────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalLeads, newLeadsToday, openConversations, upcomingAppointments, pendingQuotes, totalQuoteValue, wonDealsThisMonth, conversionRate, avgLeadScore, aiHandledPct]
+      properties:
+        totalLeads:              { type: integer }
+        newLeadsToday:           { type: integer }
+        openConversations:       { type: integer }
+        upcomingAppointments:    { type: integer }
+        pendingQuotes:           { type: integer }
+        totalQuoteValue:         { type: number }
+        wonDealsThisMonth:       { type: integer }
+        conversionRate:          { type: number }
+        avgLeadScore:            { type: number }
+        aiHandledPct:            { type: number }
+
+    PipelineStat:
+      type: object
+      required: [status, count, value]
+      properties:
+        status: { type: string }
+        count:  { type: integer }
+        value:  { type: number }
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:          { type: integer }
+        type:        { type: string }
+        description: { type: string }
+        leadName:    { type: ["string", "null"] }
+        createdAt:   { type: string, format: date-time }
+
+    RevenueStat:
+      type: object
+      required: [month, quotedValue, wonValue, leadCount]
+      properties:
+        month:       { type: string }
+        quotedValue: { type: number }
+        wonValue:    { type: number }
+        leadCount:   { type: integer }
+
+    # ── Settings ──────────────────────────────────────────────────────────────
+    Settings:
+      type: object
+      required: [id, companyName, adminPhone, aiEnabled]
+      properties:
+        id:                   { type: integer }
+        companyName:          { type: string }
+        adminPhone:           { type: string }
+        adminEmail:           { type: ["string", "null"] }
+        whatsappEnabled:      { type: boolean }
+        smsEnabled:           { type: boolean }
+        emailEnabled:         { type: boolean }
+        voiceEnabled:         { type: boolean }
+        aiEnabled:            { type: boolean }
+        aiGreeting:           { type: ["string", "null"] }
+        aiQualifyQuestions:   { type: ["string", "null"] }
+        serviceArea:          { type: ["string", "null"] }
+        businessHoursStart:   { type: ["string", "null"] }
+        businessHoursEnd:     { type: ["string", "null"] }
+        webhookWhatsapp:      { type: ["string", "null"] }
+        webhookSms:           { type: ["string", "null"] }
+
+    SettingsUpdate:
+      type: object
+      properties:
+        companyName:          { type: string }
+        adminPhone:           { type: string }
+        adminEmail:           { type: string }
+        whatsappEnabled:      { type: boolean }
+        smsEnabled:           { type: boolean }
+        emailEnabled:         { type: boolean }
+        voiceEnabled:         { type: boolean }
+        aiEnabled:            { type: boolean }
+        aiGreeting:           { type: string }
+        aiQualifyQuestions:   { type: string }
+        serviceArea:          { type: string }
+        businessHoursStart:   { type: string }
+        businessHoursEnd:     { type: string }
+        webhookWhatsapp:      { type: string }
+        webhookSms:           { type: string }
