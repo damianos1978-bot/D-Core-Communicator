@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "dQI3ug6Bya2SAGqx0pf4U"
+uri = "file://DCORE_Construction_migration.zip"
+type = "unspecified"
+title = "DCORE_Construction_migration.zip"

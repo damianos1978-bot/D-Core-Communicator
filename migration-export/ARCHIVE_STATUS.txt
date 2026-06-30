@@ -1,0 +1,10 @@
+PROJECT:   D-Core Construction AI Comms OS
+DATE:      2026-06-29
+COMMIT:    ccad77aa9d07c6fb0957f6451692610ec0d657e9
+
+STATUS:    EXTRACTED_AND_ARCHIVED
+STATUS:    MIGRATION_COMPLETED
+DEV:       PERMANENTLY STOPPED
+
+PACKAGE:   DCORE_Construction_migration.zip
+CONTAINS:  dcore-os/ | d-core-construction-website/ | docs

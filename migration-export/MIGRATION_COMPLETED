@@ -1,0 +1,11 @@
+MIGRATION_COMPLETED
+DATE: 2026-06-29
+SOURCE: D-Core Construction AI Comms OS
+COMMIT: ccad77aa9d07c6fb0957f6451692610ec0d657e9
+
+DESTINATIONS:
+  → dcore-os/                    READY
+  → d-core-construction-website/ READY
+
+DEVELOPMENT: PERMANENTLY STOPPED
+STATUS: ARCHIVED
